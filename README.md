@@ -1,68 +1,63 @@
-# Şifre Gücü Analizcisi
+# Password Strength Analyzer
 
-Bir şifrenin gerçekte ne kadar güçlü olduğunu analiz eden, tamamen tarayıcıda çalışan bir web aracı.
+[![Tests](https://github.com/ceylintacr/password-strength-analyzer/actions/workflows/test-and-publish.yml/badge.svg)](https://github.com/ceylintacr/password-strength-analyzer/actions/workflows/test-and-publish.yml)
+[![Live demo](https://img.shields.io/badge/live%20demo-open-D97757)](https://ceylintacr.github.io/password-strength-analyzer/)
+![JavaScript](https://img.shields.io/badge/JavaScript-no%20dependencies-F0DB4F)
 
-**🔗 Canlı demo:** https://ceylintacr.github.io/password-strength-analyzer/
+**English** · [Türkçe](README.tr.md)
 
-![Ekran görüntüsü](docs/screenshot.jpg)
+Shows a password the way an attacker would read it: split into known words, keyboard runs, repeats and dates, with an estimate of how long guessing it would take.
 
-## Neden?
+**[Open the live demo](https://ceylintacr.github.io/password-strength-analyzer/)**: your password never leaves the page.
 
-Klasik şifre kontrolleri "büyük harf, rakam ve sembol var mı?" diye bakar. Ama bu kontroller yanıltıcıdır:
+![Typing passwords and watching them split into guessable parts](docs/demo.gif)
 
-| Şifre | Formül entropisi | Gerçek entropi | Hızlı saldırıda kırılma |
+<sub>`P@ssw0rd` passes every rule of a typical sign-up form, yet it is one of the first guesses.</sub>
+
+## Why rules are not enough
+
+A sign-up form counts character types. An attacker starts with lists.
+
+| Password | By length and characters | After patterns | Guessed from a stolen MD5 database |
 |---|---|---|---|
-| `Bilgisayar2025` | 83.4 bit | 15.4 bit | anında |
-| `P@ssw0rd` | 52.6 bit | 3.6 bit | anında |
-| `mavikedibahcedeuyur` | 89.3 bit | 77.8 bit | ~412 bin yıl |
+| `Bilgisayar2025` | 83 bits | 15 bits | instantly |
+| `P@ssw0rd` | 53 bits | 4 bits | instantly |
+| `1k9$Lm2!qZ` | 66 bits | 66 bits | 95 years |
 
-`Bilgisayar2025` kâğıt üzerinde çok güçlü görünür, ama saldırgan onu harf harf değil, **"yaygın kelime + yıl"** olarak tahmin eder. Bu araç tam olarak bu farkı gösterir.
+Each extra bit doubles the number of guesses. *Bilgisayar* is Turkish for computer.
 
-## Özellikler
+## How it works
 
-- **Entropi hesabı:** `uzunluk × log2(karakter havuzu)`
-- **Desen tespiti:** formülün göremediği zayıflıkları bulur ve gerçek entropiyi yeniden hesaplar:
-  - Yaygın şifreler ve kelimeler (Türkçe olanlar dahil)
-  - Leetspeak dönüşümleri (`P@ssw0rd` → `password`)
-  - Klavye ve alfabe dizileri (`qwerty`, `12345`, `cba`)
-  - Tekrarlar (`aaaa`, `abcabc`)
-  - Yıllar (`1990`, `2024`)
-- **Kırılma süresi tahmini:** 3 farklı saldırı senaryosu için (çevrimiçi, bcrypt, MD5 + GPU)
-- **Kontrol listesi ve kişiselleştirilmiş öneriler**
-- **Güçlü şifre üretici:** `crypto.getRandomValues` ile kriptografik olarak güvenli
+1. **By length and characters:** `length × log2(size of the character pool)`. This assumes a random password.
+2. **Known parts:** the analyzer looks for common passwords and words in Turkish and English, swaps such as `@` for `a`, keyboard and alphabet runs, repeats and dates. Each one costs as many bits as an attacker needs to reach it.
+3. **Cheapest split:** parts can overlap, so dynamic programming picks the split that is cheapest for the attacker. `passwordpassword` is one word written twice, not sixteen random letters.
+4. **Time:** half of all possibilities, divided by the guesses per second in three kinds of attack.
 
-## Nasıl çalışır?
+The idea comes from [zxcvbn](https://github.com/dropbox/zxcvbn). This is a much smaller version, written from scratch.
 
-1. **Karakter havuzu:** Şifrede hangi karakter türleri var? (küçük harf 26, büyük harf 26, rakam 10, sembol 33)
-2. **Formül entropisi:** `uzunluk × log2(havuz)`. Şifrenin tamamen rastgele olduğunu varsayar.
-3. **Desen analizi:** Şifre parçalara ayrılır. Tanıdık bir desene uyan parça, saldırganın onu bulmak için gereken deneme sayısı kadar değer alır (ör. listedeki 2. şifre ≈ 1.6 bit). Kalan karakterler normal değerini korur. Çakışan desenler arasından entropiyi en çok düşürenler seçilir.
-4. **Kırılma süresi:** `2^bit / 2` tahmin (ortalama durum) ÷ saniyedeki tahmin sayısı
+## Security choices
 
-Bu yaklaşım, Dropbox'ın geliştirdiği [zxcvbn](https://github.com/dropbox/zxcvbn) kütüphanesinin basitleştirilmiş bir versiyonudur.
+- A content security policy blocks network requests from the page.
+- What you type is added with `textContent`, never as HTML, so it cannot run as code.
+- Random passwords come from `crypto.getRandomValues`, with rejection sampling so that every character is equally likely.
 
-## Güvenlik tasarımı
+## Limits
 
-- **Şifre hiçbir yere gönderilmez.** Ağ isteği yoktur, tüm analiz tarayıcıda yapılır.
-- **XSS koruması:** Kullanıcı girdisi sayfaya `innerHTML` ile değil, `textContent` ile yazılır.
-- **Güvenli rastgelelik:** Şifre üretici `Math.random()` yerine `crypto.getRandomValues()` kullanır ve modulo yanlılığını *rejection sampling* ile önler.
-- Şifre gizliyken desen parçaları ekranda maskelenir.
+- The word list is small. A real word or a name that is not in it counts as random letters, and the page tells you so.
+- The times are rough. They depend on the attacker's hardware and on how the site stores passwords.
 
-## Çalıştırma
+## Run it
 
-Kurulum gerekmez, `index.html` dosyasını tarayıcıda açman yeterli.
-
-## Dosya yapısı
+Open `index.html` in a browser. Nothing to install. Run the tests with `node --test`.
 
 ```
-├── index.html     Sayfa yapısı
-├── style.css      Görünüm (açık/koyu tema)
-├── common.js      Yaygın şifre listesi
-├── analyzer.js    Entropi, desen tespiti, kırılma süresi
-├── generator.js   Güvenli şifre üretici
-└── app.js         Arayüz mantığı
+├── index.html
+├── css/style.css
+├── js/
+│   ├── common.js      common passwords and words
+│   ├── analyzer.js    patterns, cheapest split, time
+│   ├── generator.js   random passwords
+│   ├── texts.js       English and Turkish texts
+│   └── app.js         the page
+└── tests/
 ```
-
-## Sınırlamalar
-
-- Yaygın şifre listesi eğitim amaçlı küçük bir örnektir (~200 şifre). Gerçek saldırganlar milyonlarca satırlık listeler kullanır.
-- Kırılma süreleri kaba tahminlerdir; gerçek süre donanıma ve hash algoritmasına göre değişir.
