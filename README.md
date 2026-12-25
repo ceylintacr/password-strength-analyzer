@@ -1,7 +1,7 @@
 # Password Strength Analyzer
 
 [![Tests](https://github.com/ceylintacr/password-strength-analyzer/actions/workflows/test-and-publish.yml/badge.svg)](https://github.com/ceylintacr/password-strength-analyzer/actions/workflows/test-and-publish.yml)
-[![Live demo](https://img.shields.io/badge/live%20demo-open-D97757)](https://ceylintacr.github.io/password-strength-analyzer/)
+[![Live demo](https://img.shields.io/badge/live%20demo-open-F9A662)](https://ceylintacr.github.io/password-strength-analyzer/)
 ![JavaScript](https://img.shields.io/badge/JavaScript-no%20dependencies-F0DB4F)
 
 **English** · [Türkçe](README.tr.md)

@@ -6,17 +6,19 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:">
   <meta name="description" content="Shows how an attacker would read a password, and how long guessing it would take. Runs entirely in your browser.">
   <title>Password Strength Analyzer</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D97757'/%3E%3Ccircle cx='11' cy='16' r='5' fill='none' stroke='%23FAF9F5' stroke-width='3'/%3E%3Cpath d='M16 16h11m-4 0v5' stroke='%23FAF9F5' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#F9A662" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#7A3C12" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F9A662'/%3E%3Ccircle cx='11' cy='16' r='5' fill='none' stroke='%233A2114' stroke-width='3'/%3E%3Cpath d='M16 16h11m-4 0v5' stroke='%233A2114' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="hero"><div class="inner">
   <header>
     <span class="name" data-text="title"></span>
     <button id="language" class="plain" type="button" data-text="language"></button>
     <button id="theme" class="plain" type="button">◐</button>
   </header>
 
-  <main>
     <h1 data-text="question"></h1>
     <p class="quiet" data-text="privacy"></p>
 
@@ -34,10 +36,13 @@
         <input id="length" type="range" min="8" max="32" value="16"> <output id="length-value" for="length">16</output></label>
     </div>
 
+  </div></div>
+
+  <main>
     <p id="empty" class="quiet" data-text="empty" hidden></p>
 
     <div id="results" hidden>
-      <ol id="parts"></ol>
+      <ol id="parts" translate="no"></ol>
 
       <div class="views">
         <section>
@@ -49,7 +54,7 @@
         </section>
         <section>
           <h2 data-text="attackerTitle"></h2>
-          <p class="amount"><span id="real"></span> <span id="verdict"></span></p>
+          <p class="amount"><span id="real"></span> <span id="verdict" aria-live="polite"></span></p>
           <div class="bar"><div id="real-bar"></div></div>
           <p id="gap"></p>
         </section>

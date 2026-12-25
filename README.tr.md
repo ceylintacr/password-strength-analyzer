@@ -1,7 +1,7 @@
 # Şifre Gücü Analizcisi
 
 [![Testler](https://github.com/ceylintacr/password-strength-analyzer/actions/workflows/test-and-publish.yml/badge.svg)](https://github.com/ceylintacr/password-strength-analyzer/actions/workflows/test-and-publish.yml)
-[![Canlı demo](https://img.shields.io/badge/canl%C4%B1%20demo-a%C3%A7-D97757)](https://ceylintacr.github.io/password-strength-analyzer/)
+[![Canlı demo](https://img.shields.io/badge/canl%C4%B1%20demo-a%C3%A7-F9A662)](https://ceylintacr.github.io/password-strength-analyzer/)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k%20yok-F0DB4F)
 
 [English](README.md) · **Türkçe**
